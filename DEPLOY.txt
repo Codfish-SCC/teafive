@@ -1,0 +1,33 @@
+茶楼五戏 永久部署 — GitHub Pages 静态托管(零绑卡、零服务器)
+===========================================================================
+
+联机架构:房主浏览器 = 裁判,公共消息服务器(EMQX 中国节点)中转。
+所以只需要"托管静态页面",GitHub Pages 免费即可。
+
+步骤(约 3 分钟):
+1. 新建一个 GitHub 仓库(如 chalou-quiz),把本文件夹全部上传:
+   index.html、common.css、ui_common.js、net.js、mqtt_browser.js、
+   feiling/qiyu/emoji/wodi/llk 的 html、engine、ui 文件
+   (test_*.js、mqtt_mini.js、README/DEPLOY 可传可不传)
+2. 仓库顶部 Settings(设置)→ 左侧 Pages
+3. Source 选 "Deploy from a branch" → 分支选 main(或 master)
+   → 文件夹选 / (root) → Save
+4. 等 1 分钟,页面顶部会显示网址:
+   https://你的用户名.github.io/chalou-quiz/
+5. 打开测试:看到"五戏连台"入口页即成功
+
+使用:
+- 茶楼现场放一块二维码立牌(任何二维码生成器把网址转成二维码即可),
+  年轻人扫码进入,选游戏、输雅号、开房/入房
+- 出题人/房主的浏览器需保持打开(房主关页面 = 房间消失)
+- 脸谱连连看的高分榜存于公共消息服务器,全网共享(演示用途,无鉴权)
+
+备选静态托管(如果 github.io 在部分网络下打不开):
+- Cloudflare Pages:免费,注册不绑卡,连 GitHub 仓库一键部署,国内访问通常更快
+- Netlify / Vercel:免费,注册不绑卡
+
+本机/局域网测试:
+- 双击 index.html 即可(file:// 打开也能联机,走 EMQX 中转)
+
+更新游戏:重新上传新文件 → Pages 自动更新(1-2 分钟);
+注意每个 html 里脚本的 ?v=N 版本号,改了文件记得 +1。

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>茶楼五戏 · 五戏连台</title>
+<link rel="stylesheet" href="common.css?v=3">
+<style>
+  .app { padding-top: calc(48px + env(safe-area-inset-top)); }
+  .subtitle { text-align: center; color: var(--ink-soft); font-size: 12.5px; letter-spacing: 6px; margin: 10px 0 30px; }
+  .gamegrid { display: flex; flex-direction: column; gap: 14px; }
+  a.gcard {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; box-shadow: 0 6px 20px rgba(46,42,36,.08);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  a.gcard:active { transform: scale(.98); }
+  a.gcard .icon {
+    width: 52px; height: 52px; border-radius: 6px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #f7ead8; font-family: var(--font-title);
+    transform: rotate(-4deg); box-shadow: inset 0 0 0 1.5px rgba(247,234,216,.5);
+  }
+  a.gcard .gbody { flex: 1; min-width: 0; }
+  a.gcard .gname { font-family: var(--font-title); font-weight: 700; font-size: 18.5px; letter-spacing: 3px; }
+  a.gcard .gdesc { font-size: 12.5px; color: var(--ink-soft); letter-spacing: 1px; margin-top: 4px; line-height: 1.6; }
+  a.gcard .gtag {
+    flex: none; font-size: 10.5px; letter-spacing: 2px; border-radius: 3px; padding: 3px 8px;
+    border: 1px solid var(--line); color: var(--ink-soft); background: rgba(255,255,255,.5);
+  }
+  a.gcard .gtag.online { color: var(--green); border-color: rgba(47,107,79,.5); }
+  a.gcard .gtag.solo { color: var(--accent); border-color: rgba(176,58,46,.5); }
+  .foot { text-align: center; margin-top: 34px; font-size: 11.5px; color: var(--ink-faint); letter-spacing: 2px; line-height: 1.9; }
+</style>
+</head>
+<body>
+<div class="bgink">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1080" cy="120" r="46" fill="#b03a2e" opacity="0.16"/>
+    <path d="M0,430 C180,340 320,300 520,352 C720,404 880,330 1060,368 C1210,398 1330,372 1440,330 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.05"/>
+    <path d="M0,470 C220,400 420,430 640,452 C860,474 1080,400 1300,442 C1360,452 1408,448 1440,436 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.085"/>
+    <path d="M0,520 C260,470 520,520 800,512 C1060,505 1240,480 1440,512 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.12"/>
+    <g fill="none" stroke="#2e2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.35">
+      <path d="M340,180 q14,-10 28,0 q14,10 28,0"/>
+      <path d="M430,140 q12,-8 24,0 q12,8 24,0"/>
+    </g>
+  </svg>
+</div>
+
+<div class="app">
+  <div class="brand">茶楼五戏</div>
+  <div class="subtitle">五 戏 连 台 · 请 君 入 席</div>
+
+  <div class="gamegrid">
+    <a class="gcard" href="feiling.html">
+      <span class="icon" style="background:#b03a2e">令</span>
+      <span class="gbody">
+        <div class="gname">茶楼飞花令</div>
+        <div class="gdesc">上句一出,全楼抢对下句。戏曲诗词接龙,50 题随机出,答对加分逐级授衔。</div>
+      </span>
+      <span class="gtag online">联机 3-11人</span>
+    </a>
+    <a class="gcard" href="qiyu.html">
+      <span class="icon" style="background:#2f6b4f">遇</span>
+      <span class="gbody">
+        <div class="gname">茶楼奇遇记</div>
+        <div class="gdesc">掷骰子逛茶楼:戏台答题、后厨抽茶、掌柜收租。先到 VIP 包厢或攒满 100 曲豆者胜。</div>
+      </span>
+      <span class="gtag online">联机 2-6人</span>
+    </a>
+    <a class="gcard" href="emoji.html">
+      <span class="icon" style="background:#3f5c8f">猜</span>
+      <span class="gbody">
+        <div class="gname">看图猜戏</div>
+        <div class="gdesc">一串 Emoji 猜剧目,四选一抢答。网感拉满,手快者 +10 分。</div>
+      </span>
+      <span class="gtag online">联机 3-11人</span>
+    </a>
+    <a class="gcard" href="wodi.html">
+      <span class="icon" style="background:#8a6d2f">谍</span>
+      <span class="gbody">
+        <div class="gname">梨园谁是卧底</div>
+        <div class="gdesc">盖碗茶 vs 紫砂壶。轮流描述、集体投票,把卧底揪出来——小心抓错人。</div>
+      </span>
+      <span class="gtag online">联机 4-6人</span>
+    </a>
+    <a class="gcard" href="llk.html">
+      <span class="icon" style="background:#5b4a8a">谱</span>
+      <span class="gbody">
+        <div class="gname">脸谱连连看</div>
+        <div class="gdesc">Q 版戏曲脸谱两两消除,单机独乐。结算上传分数,争夺本店高分榜。</div>
+      </span>
+      <span class="gtag solo">单机</span>
+    </a>
+  </div>
+
+  <div class="foot">零服务器 · 房主浏览器即裁判 · 无需账号<br>扫码入楼,同席共戏</div>
+</div>
+</body>
+</html>

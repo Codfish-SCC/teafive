@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>梨园谁是卧底 · 社交推理</title>
+<link rel="stylesheet" href="common.css?v=3">
+<style>
+  #gameView { padding-top: calc(10px + env(safe-area-inset-top)); }
+  #wordCard { padding: 16px; margin-bottom: 12px; text-align: center; }
+  #wordCard .wlabel { font-size: 12px; color: var(--ink-soft); letter-spacing: 4px; }
+  #wordCard .word { font-family: var(--font-title); font-size: 34px; font-weight: 700; letter-spacing: 6px; margin-top: 4px; }
+  #wordCard .role { font-size: 12px; margin-top: 6px; letter-spacing: 2px; }
+  #wordCard .role.spy { color: var(--accent); }
+  #wordCard .role.civ { color: var(--green); }
+  #statusCard { padding: 14px 16px; margin-bottom: 12px; }
+  #statusCard .stline { text-align: center; font-size: 13.5px; color: var(--ink-soft); letter-spacing: 1px; }
+  #descCard { padding: 14px 16px; margin-bottom: 12px; }
+  .descrow {
+    display: flex; gap: 8px; align-items: baseline; padding: 5px 0;
+    border-bottom: 1px dashed var(--hair); font-size: 13.5px;
+  }
+  .descrow:last-child { border-bottom: none; }
+  .descrow .dn { font-weight: 700; flex: none; color: var(--ink); }
+  .descrow .dt { color: var(--ink-soft); }
+  .descrow.empty .dt { color: var(--ink-faint); font-style: italic; }
+  #actionCard { padding: 16px; margin-bottom: 12px; }
+  #actionCard .phase-line { font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; margin-bottom: 12px; text-align: center; }
+  #descForm { display: flex; gap: 8px; align-items: flex-end; }
+  #descForm .wrap { flex: 1; }
+  #voteGrid { display: flex; flex-wrap: wrap; gap: 8px; }
+  #voteGrid .btn { flex: 1 1 40%; min-height: 44px; padding: 9px 12px; font-size: 14.5px; }
+  #playersCard { padding: 14px 16px; margin-bottom: 12px; }
+  .pchip {
+    display: flex; align-items: center; gap: 8px; padding: 7px 4px;
+    border-bottom: 1px dashed var(--hair); font-size: 13.5px;
+  }
+  .pchip:last-child { border-bottom: none; }
+  .pchip .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .pchip.dead { opacity: .45; }
+  .pchip .nm { flex: 1; font-weight: 700; }
+  .pchip .st { font-size: 10.5px; letter-spacing: 1px; border-radius: 3px; padding: 1px 6px; border: 1px solid var(--line); color: var(--ink-soft); }
+  .pchip .st.done { color: var(--green); border-color: rgba(47,107,79,.5); }
+  #logCard { padding: 14px 16px; margin-bottom: 12px; }
+  #log { max-height: 130px; overflow-y: auto; font-size: 13px; color: var(--ink-soft); line-height: 1.9; letter-spacing: 1px; }
+  #log .l { border-bottom: 1px dashed rgba(46,42,36,.08); padding: 2.5px 0; }
+  #log .l:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="bgink">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1080" cy="120" r="46" fill="#b03a2e" opacity="0.16"/>
+    <path d="M0,430 C180,340 320,300 520,352 C720,404 880,330 1060,368 C1210,398 1330,372 1440,330 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.05"/>
+    <path d="M0,470 C220,400 420,430 640,452 C860,474 1080,400 1300,442 C1360,452 1408,448 1440,436 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.085"/>
+    <path d="M0,520 C260,470 520,520 800,512 C1060,505 1240,480 1440,512 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.12"/>
+    <g fill="none" stroke="#2e2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.35">
+      <path d="M340,180 q14,-10 28,0 q14,10 28,0"/>
+      <path d="M430,140 q12,-8 24,0 q12,8 24,0"/>
+    </g>
+  </svg>
+</div>
+
+<div id="splash">
+  <div class="splash-inner">
+    <div class="seal splash-seal">谍</div>
+    <div class="splash-logo">梨园谁是卧底</div>
+    <div class="splash-sub">盖碗茶 vs 紫砂壶 · 揪出卧底</div>
+    <div class="splash-status"><span id="splashStatus">正在烧水候客…</span><span class="dots"></span></div>
+  </div>
+</div>
+<div id="connbar"></div>
+
+<div class="app">
+  <section id="entryView">
+    <div class="brand">梨园谁是卧底</div>
+    <div class="sub">盖碗茶 vs 紫砂壶 · 揪出卧底</div>
+    <div class="card">
+      <label for="nick">雅号(昵称)</label>
+      <input type="text" id="nick" placeholder="输入你的雅号" maxlength="12">
+      <label>自成一局</label>
+      <button class="btn accent" style="width:100%" onclick="createRoom()">开一局(4-6 人)</button>
+      <label for="codeInput">入席(输入 4 位房号)</label>
+      <div class="btnrow" style="margin-top:6px">
+        <input type="text" id="codeInput" placeholder="如 2046" maxlength="4" inputmode="numeric" style="flex:1;align-self:flex-end">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn primary" onclick="joinRoom(false)">入席</button>
+        <button class="btn ghost" onclick="joinRoom(true)">围观</button>
+      </div>
+      <div class="entry-tip">4-6 人开局 · 轮流描述 · 集体投票</div>
+    </div>
+    <div class="tiny"><a href="index.html" style="color:var(--ink-soft)">← 返回五戏连台</a></div>
+  </section>
+
+  <section id="roomView" style="display:none">
+    <div class="brand" style="font-size:30px">梨园谁是卧底</div>
+    <div class="card">
+      <div class="sub" style="margin-top:0">雅座房号</div>
+      <div id="roomCode">----</div>
+      <div id="roomHint">将此房号告知同席(需凑满 4-6 人)</div>
+      <div class="seatgrid" id="seatgrid"></div>
+      <div class="specrow" id="specrow"></div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn accent" id="btnStart" onclick="startRoom()" disabled>开局(需 4 人)</button>
+        <button class="btn ghost" onclick="leaveRoom()">离开</button>
+      </div>
+      <div class="tiny">房主也可能是卧底!其浏览器即裁判,请保持页面开启</div>
+    </div>
+  </section>
+
+  <section id="gameView" style="display:none">
+    <div id="topbar">
+      <a class="leave" href="index.html" style="text-decoration:none">← 五戏连台</a>
+      <span class="title">梨园谁是卧底</span>
+      <span class="chip" id="roomTag">房 ----</span>
+      <span class="leave" onclick="leaveRoom()">离席</span>
+    </div>
+
+    <div class="card" id="wordCard" style="display:none">
+      <div class="wlabel">你拿到的词</div>
+      <div class="word" id="myWord">—</div>
+      <div class="role" id="myRole"></div>
+      <div class="tiny" style="margin-top:8px">记住它,描述时别说出这个词</div>
+    </div>
+
+    <div class="card" id="statusCard">
+      <div class="stline" id="statusLine">…</div>
+    </div>
+
+    <div class="card" id="descCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">言</span>
+        <span class="ttl">众人描述</span>
+        <span class="dim" id="descCount"></span>
+      </div>
+      <div id="descList"></div>
+    </div>
+
+    <div class="card" id="actionCard">
+      <div class="phase-line" id="phaseLine">…</div>
+      <div id="descForm" style="display:none">
+        <div class="wrap">
+          <input type="text" id="descInput" placeholder="用一句话描述你的词(别提词)" maxlength="40" autocomplete="off">
+        </div>
+        <button class="btn accent" id="btnDesc" onclick="submitDesc()">提交</button>
+      </div>
+      <div id="voteGrid" style="display:none"></div>
+      <div class="btnrow" id="hostRow" style="margin-top:12px;display:none">
+        <button class="btn ghost" id="btnSkip" onclick="netAction('skip')">跳过/快进</button>
+        <button class="btn ghost" id="btnEnd" onclick="netAction('end')">结束本局</button>
+      </div>
+    </div>
+
+    <div class="card" id="playersCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">席</span>
+        <span class="ttl">同席诸君</span>
+      </div>
+      <div id="playersList"></div>
+    </div>
+
+    <div class="card" id="logCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">屏</span>
+        <span class="ttl">公屏</span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </section>
+</div>
+
+<div id="banner"><div class="b1" id="bannerText">卧底出局!</div><div class="b2" id="bannerSub"></div></div>
+
+<div id="overOverlay">
+  <div id="overCard">
+    <h2>本局结算</h2>
+    <div class="sub" id="overSub"></div>
+    <div id="overRows"></div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnAgain" onclick="againGame()" style="display:none">再来一局</button>
+      <button class="btn ghost" id="btnBack" onclick="leaveRoom()">离开茶楼</button>
+    </div>
+  </div>
+</div>
+
+<div class="toastwrap" id="toasts"></div>
+
+<script src="wodi_engine.js?v=3"></script>
+<script src="mqtt_browser.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script>
+  window.ENGINES = { wodi: WodiEngine };
+  window.GAME = { type: "wodi", title: "梨园谁是卧底", minPlayers: 4 };
+</script>
+<script src="ui_common.js?v=3"></script>
+<script src="wodi_ui.js?v=3"></script>
+</body>
+</html>

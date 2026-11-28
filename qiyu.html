@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>茶楼奇遇记 · 策略跑图</title>
+<link rel="stylesheet" href="common.css?v=3">
+<style>
+  #gameView { padding-top: calc(10px + env(safe-area-inset-top)); }
+  #boardCard { padding: 14px; margin-bottom: 12px; }
+  #boardgrid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+  }
+  .tile {
+    position: relative; aspect-ratio: 1; border-radius: 6px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--ink-soft); letter-spacing: 1px; gap: 1px;
+    overflow: hidden;
+  }
+  .tile .ti { font-size: 16px; line-height: 1; }
+  .tile.start { background: rgba(180,139,63,.12); border-color: var(--gold); }
+  .tile.end { background: rgba(176,58,46,.1); border-color: var(--accent); }
+  .tile.quiz { background: rgba(63,92,143,.08); border-color: rgba(63,92,143,.4); }
+  .tile.card { background: rgba(47,107,79,.08); border-color: rgba(47,107,79,.4); }
+  .tile.rent { background: rgba(46,42,36,.05); }
+  .tile.tea { background: rgba(180,139,63,.08); }
+  .tile .idx { position: absolute; top: 2px; left: 4px; font-size: 8.5px; color: var(--ink-faint); }
+  .tokens { position: absolute; bottom: 2px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; flex-wrap: wrap; }
+  .tok {
+    width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4); font-size: 7.5px; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  .die {
+    width: 58px; height: 58px; border: 2px solid var(--ink); border-radius: 10px;
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-title); font-size: 30px; font-weight: 700; flex: none;
+    box-shadow: 0 3px 8px rgba(0,0,0,.12);
+  }
+  #quizCard { padding: 16px; margin-bottom: 12px; }
+  #quizCard .qtext { font-family: var(--font-title); font-size: 19px; font-weight: 700; line-height: 1.6; margin: 8px 0 12px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opts .btn { text-align: left; font-weight: 400; min-height: 44px; padding: 10px 14px; }
+  .opts .btn b { font-family: var(--font-title); margin-right: 8px; }
+  #ctrlCard { padding: 16px; margin-bottom: 12px; }
+  #ctrlCard .phase-line { font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; margin-bottom: 12px; text-align: center; }
+  #eventCard { padding: 14px 16px; margin-bottom: 12px; }
+  #eventCard .ev { font-family: var(--font-title); font-size: 18px; font-weight: 700; text-align: center; letter-spacing: 2px; }
+  #eventCard .evsub { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; letter-spacing: 1px; }
+  #logCard { padding: 14px 16px; margin-bottom: 12px; }
+  #log { max-height: 130px; overflow-y: auto; font-size: 13px; color: var(--ink-soft); line-height: 1.9; letter-spacing: 1px; }
+  #log .l { border-bottom: 1px dashed rgba(46,42,36,.08); padding: 2.5px 0; }
+  #log .l:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="bgink">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1080" cy="120" r="46" fill="#b03a2e" opacity="0.16"/>
+    <path d="M0,430 C180,340 320,300 520,352 C720,404 880,330 1060,368 C1210,398 1330,372 1440,330 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.05"/>
+    <path d="M0,470 C220,400 420,430 640,452 C860,474 1080,400 1300,442 C1360,452 1408,448 1440,436 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.085"/>
+    <path d="M0,520 C260,470 520,520 800,512 C1060,505 1240,480 1440,512 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.12"/>
+    <g fill="none" stroke="#2e2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.35">
+      <path d="M340,180 q14,-10 28,0 q14,10 28,0"/>
+      <path d="M430,140 q12,-8 24,0 q12,8 24,0"/>
+    </g>
+  </svg>
+</div>
+
+<div id="splash">
+  <div class="splash-inner">
+    <div class="seal splash-seal">遇</div>
+    <div class="splash-logo">茶楼奇遇记</div>
+    <div class="splash-sub">掷骰跑图 · 戏台答题 · 攒曲豆</div>
+    <div class="splash-status"><span id="splashStatus">正在烧水候客…</span><span class="dots"></span></div>
+  </div>
+</div>
+<div id="connbar"></div>
+
+<div class="app">
+  <section id="entryView">
+    <div class="brand">茶楼奇遇记</div>
+    <div class="sub">掷骰跑图 · 戏台答题 · 攒曲豆</div>
+    <div class="card">
+      <label for="nick">雅号(昵称)</label>
+      <input type="text" id="nick" placeholder="输入你的雅号" maxlength="12">
+      <label>自成一局</label>
+      <button class="btn accent" style="width:100%" onclick="createRoom()">开一局(2-6 人)</button>
+      <label for="codeInput">入席(输入 4 位房号)</label>
+      <div class="btnrow" style="margin-top:6px">
+        <input type="text" id="codeInput" placeholder="如 2046" maxlength="4" inputmode="numeric" style="flex:1;align-self:flex-end">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn primary" onclick="joinRoom(false)">入席</button>
+        <button class="btn ghost" onclick="joinRoom(true)">围观</button>
+      </div>
+      <div class="entry-tip">先到 VIP 包厢或先攒满 100 曲豆者胜</div>
+    </div>
+    <div class="tiny"><a href="index.html" style="color:var(--ink-soft)">← 返回五戏连台</a></div>
+  </section>
+
+  <section id="roomView" style="display:none">
+    <div class="brand" style="font-size:30px">茶楼奇遇记</div>
+    <div class="card">
+      <div class="sub" style="margin-top:0">雅座房号</div>
+      <div id="roomCode">----</div>
+      <div id="roomHint">将此房号告知同席,或让对方打开本站输入房号</div>
+      <div class="seatgrid" id="seatgrid"></div>
+      <div class="specrow" id="specrow"></div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn accent" id="btnStart" onclick="startRoom()" disabled>开局</button>
+        <button class="btn ghost" onclick="leaveRoom()">离开</button>
+      </div>
+      <div class="tiny">房主也是玩家之一,其浏览器即裁判,请保持页面开启</div>
+    </div>
+  </section>
+
+  <section id="gameView" style="display:none">
+    <div id="topbar">
+      <a class="leave" href="index.html" style="text-decoration:none">← 五戏连台</a>
+      <span class="title">茶楼奇遇记</span>
+      <span class="chip" id="roomTag">房 ----</span>
+      <span class="leave" onclick="leaveRoom()">离席</span>
+    </div>
+
+    <div class="toprow">
+      <span class="chip">轮到:<b id="turnName">…</b></span>
+      <span class="chip" id="meChip"></span>
+      <div style="flex:1"></div>
+      <div class="die" id="dieBox" style="display:none">?</div>
+    </div>
+
+    <div class="card" id="boardCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">图</span>
+        <span class="ttl">茶楼地图</span>
+        <span class="dim">戏台答题+10 · 后厨抽卡+5 · 掌柜交租−5 · 茶点+3</span>
+      </div>
+      <div id="boardgrid"></div>
+    </div>
+
+    <div class="card" id="quizCard" style="display:none">
+      <span class="badge" style="border-color:rgba(63,92,143,.5);color:#3f5c8f">戏台格 · 答对 +10 曲豆</span>
+      <div class="qtext" id="quizText"></div>
+      <div class="opts" id="quizOpts"></div>
+    </div>
+
+    <div class="card" id="eventCard" style="display:none">
+      <div class="ev" id="eventTitle"></div>
+      <div class="evsub" id="eventSub"></div>
+    </div>
+
+    <div class="card" id="ctrlCard">
+      <div class="phase-line" id="phaseLine">…</div>
+      <div class="btnrow">
+        <button class="btn accent" id="btnRoll" onclick="netAction('roll')" style="display:none">掷骰子</button>
+        <button class="btn ghost" id="btnEnd" onclick="netAction('end')" style="display:none">结束本局</button>
+      </div>
+    </div>
+
+    <div class="card" id="boardRank">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">榜</span>
+        <span class="ttl">曲豆排行</span>
+      </div>
+      <div id="rankList"></div>
+    </div>
+
+    <div class="card" id="logCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">屏</span>
+        <span class="ttl">公屏</span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </section>
+</div>
+
+<div id="banner"><div class="b1" id="bannerText">抢答成功!</div><div class="b2" id="bannerSub"></div></div>
+
+<div id="overOverlay">
+  <div id="overCard">
+    <h2>本局结算</h2>
+    <div class="sub" id="overSub"></div>
+    <div id="overRows"></div>
+    <div class="btnrow">
+      <button class="btn accent" id="btnAgain" onclick="againGame()" style="display:none">再来一局</button>
+      <button class="btn ghost" id="btnBack" onclick="leaveRoom()">离开茶楼</button>
+    </div>
+  </div>
+</div>
+
+<div class="toastwrap" id="toasts"></div>
+
+<script src="qiyu_engine.js?v=3"></script>
+<script src="mqtt_browser.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script>
+  window.ENGINES = { qiyu: QiyuEngine };
+  window.GAME = { type: "qiyu", title: "茶楼奇遇记", minPlayers: 2 };
+</script>
+<script src="ui_common.js?v=3"></script>
+<script src="qiyu_ui.js?v=3"></script>
+</body>
+</html>

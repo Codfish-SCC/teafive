@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>茶楼五戏 · 国潮互动</title>
+<style>
+/* ================= 新中式国潮基础 ================= */
+:root {
+  --paper:#f6f0e2; --card:#fbf6ea; --ink:#2e2a24; --ink-soft:#6b6257; --ink-faint:#a39a89;
+  --accent:#b03a2e; --accent-deep:#8f2b21; --gold:#b48b3f; --green:#2f6b4f; --blue:#3f5c8f;
+  --line:#d8cdb4; --hair:rgba(46,42,36,.14);
+  --font-title:"Kaiti SC","STKaiti","KaiTi","BiauKai","FangSong",serif;
+  --font-body:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; }
+body {
+  font-family:var(--font-body); color:var(--ink);
+  background:var(--paper);
+  /* 极淡宣纸纹理(约 10% 透明度的多重渐变模拟纤维):让页面有纸张呼吸感 */
+  background-image:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%),
+    repeating-radial-gradient(ellipse 140% 60% at 50% 108%, rgba(46,42,36,.03) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(0deg, rgba(46,42,36,.016) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(46,42,36,.011) 0 1px, transparent 1px 5px),
+    radial-gradient(140% 110% at 50% 0%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 62%);
+  min-height:100dvh; overflow-x:hidden;
+}
+button { font-family:inherit; }
+/* ================= 粒子背景(金箔/花瓣) ================= */
+#fx { position:fixed; inset:0; z-index:0; pointer-events:none; }
+#veil {
+  position:fixed; inset:0; background:var(--paper); opacity:0; pointer-events:none;
+  transition:opacity .22s ease; z-index:400;
+}
+#veil.on { opacity:1; pointer-events:auto; }
+/* ================= 顶部栏 ================= */
+#topbar {
+  position:sticky; top:0; z-index:300;
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px calc(10px);
+  background:rgba(246,240,226,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--hair);
+}
+#topbar .brand { font-family:var(--font-title); font-weight:700; font-size:19px; letter-spacing:4px; }
+#topbar .sp { flex:1; }
+.hd-chip {
+  border:1px solid var(--line); background:rgba(255,255,255,.55); color:var(--ink);
+  border-radius:20px; padding:6px 12px; font-size:13px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:5px; letter-spacing:1px;
+  transition:all .25s;
+}
+.hd-chip:hover { border-color:var(--gold); box-shadow:0 3px 10px rgba(46,42,36,.12); transform:translateY(-1px); }
+.hd-chip b { font-family:var(--font-title); font-size:15px; color:var(--accent); }
+.hd-chip.accent { background:var(--accent); border-color:var(--accent-deep); color:#f7ead8; }
+.hd-chip.accent b { color:#f7ead8; }
+#welcome { font-size:13px; color:var(--ink-soft); letter-spacing:1px; cursor:pointer; }
+/* ================= 页面与转场 ================= */
+#app { position:relative; z-index:1; max-width:560px; margin:0 auto; padding:20px 14px calc(40px + env(safe-area-inset-bottom)); }
+.page { display:none; }
+.page.active { display:block; animation:pageIn .45s ease both; }
+@keyframes pageIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+/* ================= 大厅 ================= */
+.hero { text-align:center; padding:26px 0 6px; }
+.hero .big { font-family:var(--font-title); font-size:42px; font-weight:700; letter-spacing:10px; }
+.hero .sub { color:var(--ink-soft); font-size:13px; letter-spacing:6px; margin-top:10px; }
+.hero .rule { font-size:11.5px; color:var(--ink-faint); letter-spacing:2px; margin-top:16px; line-height:1.9; }
+.gamegrid { display:flex; flex-direction:column; gap:14px; margin-top:26px; }
+.gcard {
+  display:flex; align-items:center; gap:14px;
+  background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:16px; cursor:pointer; text-align:left; width:100%;
+  box-shadow:0 6px 20px rgba(46,42,36,.08);
+  transition:all .3s ease;
+}
+.gcard:hover { transform:translateY(-6px); box-shadow:0 16px 34px rgba(46,42,36,.16); border-color:var(--gold); }
+.gcard:active { transform:translateY(-2px); }
+.gcard .seal {
+  width:52px; height:52px; border-radius:6px; flex:none;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-title); font-size:16px; color:#f7ead8;
+  transform:rotate(-5deg); transition:transform .3s ease;
+  box-shadow:inset 0 0 0 1.5px rgba(247,234,216,.5);
+}
+.gcard:hover .seal { animation:sealPulse 1.4s ease-in-out infinite; }
+@keyframes sealPulse { 0%,100% { transform:rotate(-5deg) scale(1); } 50% { transform:rotate(3deg) scale(1.08); } }
+.gcard .gbody { flex:1; min-width:0; }
+.gcard .gname { font-family:var(--font-title); font-weight:700; font-size:18.5px; letter-spacing:3px; }
+.gcard .gdesc { font-size:12.5px; color:var(--ink-soft); letter-spacing:1px; margin-top:4px; line-height:1.6; }
+.gtag {
+  flex:none; font-size:10.5px; letter-spacing:2px; border-radius:3px; padding:3px 8px;
+  border:1px solid var(--line); color:var(--ink-soft); background:rgba(255,255,255,.5);
+}
+.gtag.play { color:var(--green); border-color:rgba(47,107,79,.5); }
+.gtag.soon { color:var(--ink-faint); }
+/* ================= 游戏页通用 ================= */
+.gtop { display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+.gtop .back {
+  border:1px solid var(--line); background:rgba(255,255,255,.5); color:var(--ink-soft);
+  border-radius:4px; padding:5px 10px; font-size:12.5px; cursor:pointer; letter-spacing:1px;
+}
+.gtop .ttl { font-family:var(--font-title); font-weight:700; font-size:18px; letter-spacing:3px; flex:1; }
+.chip {
+  background:rgba(255,255,255,.5); border:1px solid var(--line); border-radius:5px;
+  padding:5px 10px; font-size:12.5px; letter-spacing:1px; color:var(--ink-soft);
+}
+.chip b { color:var(--ink); font-family:var(--font-title); font-size:15px; }
+.chip .combo { color:var(--accent); font-weight:700; }
+.lives { letter-spacing:3px; font-size:15px; }
+.lives .off { opacity:.25; filter:grayscale(1); }
+/* 题目卷轴 */
+.qcard { border:1px solid var(--line); border-radius:4px; overflow:hidden; background:var(--card); margin-bottom:14px; }
+.qcard .bar { height:12px; background:linear-gradient(#d9c9a3,#c3af83 60%,#a98f5f); }
+.qcard .qbody { padding:20px 20px 18px; position:relative; text-align:center; }
+.qsource {
+  display:inline-block; font-size:11.5px; letter-spacing:2px; color:var(--accent);
+  border:1px solid rgba(176,58,46,.45); border-radius:3px; padding:2px 8px; margin-bottom:12px;
+  background:rgba(176,58,46,.05);
+}
+/* 题干:书法作品式排版(居中、楷体大字、侧旁小红印) */
+.qtext {
+  font-family:"STKaiti","KaiTi","楷体",var(--font-title),serif;
+  font-size:30px; font-weight:700; letter-spacing:4px; line-height:1.75;
+  text-align:center; word-break:break-all;
+  text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+.qtext .lab {
+  display:block; font-size:13px; color:var(--ink-faint); letter-spacing:8px;
+  font-weight:400; margin-bottom:6px;
+}
+.qseal {
+  position:absolute; right:12px; bottom:10px; width:27px; height:27px; border-radius:4px;
+  background:var(--accent); color:#f7ead8; font-family:var(--font-title); font-size:14px;
+  display:flex; align-items:center; justify-content:center; transform:rotate(-8deg);
+  box-shadow:inset 0 0 0 1.5px rgba(247,234,216,.55), 0 2px 6px rgba(143,43,33,.3);
+  opacity:.92;
+}
+/* 谜面画:圆形宣纸底托 + 墨迹边缘(看图猜戏) */
+.emoji-stage { display:flex; align-items:center; justify-content:center; padding:12px 0 6px; }
+.emoji-medallion {
+  width:162px; height:162px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fffdf4, #f4ead4 70%, #e9dcc0);
+  border:2px solid #d9c9a3;
+  box-shadow:0 8px 20px rgba(46,42,36,.2), inset 0 0 0 6px rgba(255,255,255,.55), inset 0 0 26px rgba(120,90,50,.14);
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  animation:medallionIn .5s ease both;
+}
+/* 淡墨迹边缘:内圈不规则墨点 */
+.emoji-medallion::before {
+  content:""; position:absolute; inset:3px; border-radius:50%; pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 32%, rgba(46,42,36,.13) 0 2px, transparent 4px),
+    radial-gradient(circle at 78% 24%, rgba(46,42,36,.1) 0 3px, transparent 5px),
+    radial-gradient(circle at 26% 84%, rgba(46,42,36,.14) 0 2px, transparent 4px),
+    radial-gradient(circle at 82% 72%, rgba(46,42,36,.09) 0 2px, transparent 4px),
+    radial-gradient(circle at 52% 92%, rgba(46,42,36,.1) 0 3px, transparent 5px);
+  filter:blur(1.2px);
+}
+.emoji-medallion::after {
+  content:""; position:absolute; inset:9px; border-radius:50%;
+  border:1px dashed rgba(120,90,50,.4); pointer-events:none;
+}
+/* Emoji 去色入画:水墨/复古泛黄滤镜 + 间距拉开(画谜感) */
+.emi-wrap {
+  filter:grayscale(100%) sepia(80%) hue-rotate(320deg) contrast(120%);
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  max-width:120px;
+}
+.emi-wrap .emi { display:inline-block; margin:2px 4px; font-size:30px; line-height:1.2; }
+@keyframes medallionIn { from { opacity:0; transform:scale(.7) rotate(-6deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+/* 古风台词框(RPG 对话框) */
+.talk {
+  position:relative;
+  background:var(--card); border:1.5px solid var(--line); border-radius:10px;
+  padding:12px 16px; margin-bottom:14px;
+  box-shadow:0 4px 14px rgba(46,42,36,.08);
+  font-size:14.5px; letter-spacing:1px; line-height:1.9; color:var(--ink);
+  animation:talkIn .35s ease both;
+}
+.talk::before {
+  content:""; position:absolute; top:-7px; left:26px;
+  width:12px; height:12px; background:var(--card);
+  border-left:1.5px solid var(--line); border-top:1.5px solid var(--line);
+  transform:rotate(45deg);
+}
+.talk .spk { color:var(--accent); font-weight:700; }
+.talk.win { border-color:rgba(47,107,79,.6); background:#f5faf3; }
+.talk.lose { border-color:rgba(176,58,46,.55); background:#fdf5f0; }
+@keyframes talkIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+/* 选项:宣纸卷轴(两端木轴头 + 楷体大字 + 悬停泛墨边) */
+.opts { display:flex; flex-direction:column; gap:12px; }
+.opt {
+  position:relative;
+  display:flex; align-items:center; gap:12px; width:100%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 24px, rgba(120,90,50,.045) 24px 25px),
+    linear-gradient(180deg, #fdf8ec 0%, #f6ecd8 55%, #efe3c8 100%);
+  border:1px solid #d9c9a3; border-radius:8px;
+  padding:14px 30px 14px 30px; cursor:pointer; text-align:left;
+  min-height:56px; color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(120,90,50,.18), 0 3px 8px rgba(46,42,36,.12);
+  transition:transform .16s ease, box-shadow .25s ease, border-color .25s ease;
+}
+/* 两端木轴头 */
+.opt::before, .opt::after {
+  content:""; position:absolute; top:12%; height:76%; width:7px; border-radius:3px;
+  background:linear-gradient(180deg, #c9ab74, #8a6f45);
+  box-shadow:0 1px 2px rgba(46,42,36,.25), inset 0 1px 0 rgba(255,255,255,.4);
+  pointer-events:none;
+}
+.opt::before { left:6px; }
+.opt::after { right:6px; }
+/* 悬停:上浮 + 微微展开 + 边缘泛墨 */
+.opt:hover {
+  transform:translateY(-3px) scale(1.012);
+  border-color:#5a5146;
+  box-shadow:0 0 0 1.5px rgba(46,42,36,.28), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(120,90,50,.18), 0 12px 26px rgba(46,42,36,.22);
+}
+.opt:active { transform:scale(.98); }
+.opt:disabled { cursor:default; }
+.opt:disabled:hover { transform:none; border-color:#d9c9a3; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(120,90,50,.18), 0 3px 8px rgba(46,42,36,.12); }
+.opt .let { font-family:var(--font-title); font-weight:700; color:var(--accent); width:24px; flex:none; position:relative; z-index:1; }
+/* 选项文字:楷体 + 拉大字距(书卷感) */
+.opt .txt {
+  position:relative; z-index:1;
+  font-family:"STKaiti","KaiTi","楷体",serif;
+  font-size:17.5px; font-weight:600; letter-spacing:2px;
+}
+/* 答对:翡翠绿 + 温润发光 */
+.opt.right {
+  background:linear-gradient(180deg, #eef7ee 0%, #dcecd9 55%, #cfe4cb 100%);
+  border-color:#2f6b4f;
+  box-shadow:0 0 16px rgba(47,107,79,.5), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.opt.right .let { color:var(--green); }
+/* 答错:绛红 + 左右摇晃 */
+.opt.wrong {
+  background:linear-gradient(180deg, #fdf1ec 0%, #f8ddd4 55%, #f3cdc2 100%);
+  border-color:var(--accent);
+  animation:shake .45s ease;
+}
+@keyframes shake { 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
+/* 全屏微闪(答对/答错) */
+#flash { position:fixed; inset:0; z-index:450; pointer-events:none; opacity:0; }
+#flash.good { background:radial-gradient(circle, rgba(47,107,79,.28), rgba(47,107,79,.05)); animation:flashIn .5s ease; }
+#flash.bad { background:radial-gradient(circle, rgba(176,58,46,.24), rgba(176,58,46,.04)); animation:flashIn .5s ease; }
+@keyframes flashIn { 0%{opacity:0;} 25%{opacity:1;} 100%{opacity:0;} }
+/* 撒花 */
+.cf {
+  position:fixed; top:42%; left:50%; z-index:650; width:8px; height:12px; pointer-events:none;
+  animation:cfFall .95s ease-out forwards;
+}
+@keyframes cfFall {
+  0% { opacity:1; transform:translate(-50%,-50%) rotate(0) scale(1); }
+  100% { opacity:0; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rr)) scale(.55); }
+}
+/* ================= 弹窗 ================= */
+.modal-root {
+  position:fixed; inset:0; z-index:500; display:none;
+  align-items:center; justify-content:center;
+  background:rgba(30,26,20,.45); padding:20px;
+}
+.modal-root.on { display:flex; }
+.modal {
+  background:rgba(251,246,234,.93); border:1px solid var(--line); border-radius:10px;
+  width:100%; max-width:430px; max-height:86vh; overflow-y:auto;
+  padding:26px 22px; box-shadow:0 18px 50px rgba(0,0,0,.3);
+  animation:fadeUp .3s ease;
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+/* 曲终打赏:红"戏"字印章掉落 */
+.settle-seal {
+  width:66px; height:66px; margin:16px auto 2px; border-radius:10px;
+  background:var(--accent); color:#f7ead8; font-family:var(--font-title);
+  font-size:36px; font-weight:700; letter-spacing:2px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:inset 0 0 0 2px rgba(247,234,216,.6), 0 12px 28px rgba(143,43,33,.42);
+  transform:rotate(-8deg);
+}
+.settle-seal.drop { animation:sealDrop .6s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes sealDrop {
+  0% { opacity:0; transform:translateY(-160px) rotate(-8deg) scale(1.7); }
+  60% { opacity:1; transform:translateY(6px) rotate(-8deg) scale(.94); }
+  100% { opacity:1; transform:translateY(0) rotate(-8deg) scale(1); }
+}
+.modal h2 { font-family:var(--font-title); text-align:center; letter-spacing:6px; font-size:22px; }
+.modal .msub { text-align:center; color:var(--ink-soft); font-size:12.5px; letter-spacing:2px; margin:8px 0 18px; }
+.field { display:block; font-size:13px; color:var(--ink-soft); letter-spacing:3px; margin:14px 0 2px; }
+input[type=text] {
+  font-family:var(--font-body); font-size:17px; width:100%;
+  background:transparent; border:none; border-bottom:2px solid var(--ink-faint);
+  padding:10px 2px; color:var(--ink); border-radius:0; transition:border-color .2s;
+}
+input[type=text]:focus { outline:none; border-bottom-color:var(--accent); }
+.btn {
+  display:block; width:100%; font-size:16px; font-weight:700; letter-spacing:2px;
+  padding:13px 18px; border-radius:6px; cursor:pointer; min-height:48px;
+  border:1.5px solid var(--ink); background:var(--card); color:var(--ink);
+  transition:transform .08s ease, box-shadow .2s ease;
+}
+.btn:active { transform:scale(.97); }
+.btn.primary { background:var(--ink); color:var(--paper); }
+.btn.accent { background:var(--accent); border-color:var(--accent-deep); color:#f7ead8; }
+.btn.ghost { border-color:var(--ink-faint); color:var(--ink-soft); font-weight:400; }
+.btnrow { display:flex; gap:10px; margin-top:16px; }
+.btnrow > * { flex:1; }
+/* 商城 */
+.shop-balance { text-align:center; font-size:13px; color:var(--ink-soft); letter-spacing:2px; margin-bottom:12px; }
+.shop-balance b { font-family:var(--font-title); font-size:26px; color:var(--accent); }
+.shop-item {
+  display:flex; align-items:center; gap:12px; padding:11px 4px;
+  border-bottom:1px dashed var(--hair);
+}
+.shop-item:last-child { border-bottom:none; }
+.shop-item .ico { font-size:26px; width:38px; text-align:center; flex:none; }
+.shop-item .info { flex:1; min-width:0; }
+.shop-item .nm { font-weight:700; font-size:14.5px; letter-spacing:1px; }
+.shop-item .ds { font-size:11.5px; color:var(--ink-faint); letter-spacing:1px; margin-top:2px; }
+.shop-item .price { font-family:var(--font-title); font-weight:700; color:var(--accent); flex:none; font-size:15px; }
+.shop-item .buy {
+  flex:none; border:1.5px solid var(--gold); color:#8a6a1e; background:rgba(180,139,63,.08);
+  border-radius:5px; padding:6px 12px; font-size:13px; cursor:pointer; letter-spacing:2px;
+  transition:all .2s;
+}
+.shop-item .buy:hover { background:var(--gold); color:#fff8e7; }
+.shop-item .buy:disabled { opacity:.4; cursor:default; }
+.orders { margin-top:16px; border-top:1px solid var(--hair); padding-top:10px; }
+.orders .oh { font-size:12px; color:var(--ink-soft); letter-spacing:2px; margin-bottom:6px; }
+.orders .or { font-size:12px; color:var(--ink-faint); letter-spacing:1px; padding:3px 0; }
+/* 结算 */
+.settle-score { font-family:var(--font-title); font-size:30px; font-weight:700; text-align:center; margin-top:12px; }
+.settle-detail { text-align:center; font-size:12.5px; color:var(--ink-soft); letter-spacing:1px; line-height:2; margin:10px 0 14px; }
+.settle-qudou {
+  font-family:var(--font-title); font-size:34px; font-weight:700; text-align:center;
+  color:var(--accent); margin:6px 0 2px;
+}
+/* toast */
+#toasts { position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:600; display:flex; flex-direction:column; gap:8px; pointer-events:none; width:max-content; max-width:92vw; }
+.toast {
+  background:rgba(46,42,36,.94); color:#f7ead8; padding:10px 20px; border-radius:6px;
+  font-size:13.5px; letter-spacing:1px; opacity:0; transition:opacity .3s; text-align:center;
+}
+.toast.show { opacity:1; }
+.tiny { font-size:11.5px; color:var(--ink-faint); text-align:center; letter-spacing:1px; line-height:1.8; }
+/* 敬请期待 */
+.soon { text-align:center; padding:70px 20px; }
+.soon .ss { font-family:var(--font-title); font-size:30px; letter-spacing:8px; margin-bottom:14px; }
+.soon .sd { color:var(--ink-soft); font-size:13px; letter-spacing:2px; line-height:2; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="veil"></div>
+<div id="flash"></div>
+
+<header id="topbar">
+  <span class="brand">茶楼五戏</span>
+  <span class="sp"></span>
+  <button class="hd-chip" id="btnQudou" onclick="openShop()">🫘 我的曲豆:<b id="qudouNum">0</b></button>
+  <button class="hd-chip" id="btnShop" onclick="openShop()">兑换</button>
+  <button class="hd-chip accent" id="btnSeat" onclick="openLogin()">入席</button>
+  <span id="welcome" style="display:none" onclick="openLogin()"></span>
+</header>
+
+<main id="app">
+
+  <!-- 大厅 -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="big">茶楼五戏</div>
+      <div class="sub">国 潮 茶 楼 · 五 戏 连 台</div>
+      <div class="rule">扫码入席 · 玩戏赚曲豆 · 雅集兑茶点<br>答对赚豆,连对加成,单局曲豆封顶见结算</div>
+    </div>
+    <div class="gamegrid">
+      <button class="gcard" onclick="navigate('page-feiling')">
+        <span class="seal" style="background:#b03a2e">令</span>
+        <span class="gbody"><div class="gname">茶楼飞花令</div>
+        <div class="gdesc">给出上句,四选一接下句。答对加分,答错扣血,连对有加成。</div></span>
+        <span class="gtag play">可玩</span>
+      </button>
+      <button class="gcard" onclick="navigate('page-emoji')">
+        <span class="seal" style="background:#3f5c8f">猜</span>
+        <span class="gbody"><div class="gname">看图猜戏</div>
+        <div class="gdesc">一串 Emoji 猜剧名,四选一,全对有大奖。</div></span>
+        <span class="gtag play">可玩</span>
+      </button>
+      <button class="gcard" onclick="openSoon('梨园谁是卧底','盖碗茶 vs 紫砂壶,轮流描述、集体投票揪出卧底。')">
+        <span class="seal" style="background:#8a6d2f">谍</span>
+        <span class="gbody"><div class="gname">梨园谁是卧底</div>
+        <div class="gdesc">推理类:胜方每人 +150 曲豆,败方 +50 参与奖。</div></span>
+        <span class="gtag soon">敬请期待</span>
+      </button>
+      <button class="gcard" onclick="openSoon('茶楼奇遇记','掷骰子逛茶楼,戏台答题、后厨抽茶。胜者 +200 曲豆。')">
+        <span class="seal" style="background:#2f6b4f">遇</span>
+        <span class="gbody"><div class="gname">茶楼奇遇记</div>
+        <div class="gdesc">大富翁掷骰跑图:胜者 +200 曲豆,败者 +50 曲豆。</div></span>
+        <span class="gtag soon">敬请期待</span>
+      </button>
+      <button class="gcard" onclick="openSoon('脸谱连连看','Q 版戏曲脸谱两两消除,单机独乐,高分挂上本店榜。')">
+        <span class="seal" style="background:#5b4a8a">谱</span>
+        <span class="gbody"><div class="gname">脸谱连连看</div>
+        <div class="gdesc">碎片休闲,消除赚分,本店高分榜。</div></span>
+        <span class="gtag soon">敬请期待</span>
+      </button>
+    </div>
+    <div class="tiny" style="margin-top:30px">纯前端演示版 · 数据保存在本机浏览器 · 双击即玩</div>
+  </section>
+
+  <!-- 飞花令 -->
+  <section class="page" id="page-feiling">
+    <div class="gtop">
+      <button class="back" onclick="navigate('page-home')">← 回大厅</button>
+      <span class="ttl">茶楼飞花令</span>
+      <span class="chip" id="f-progress">第 1/10 题</span>
+    </div>
+    <div class="gtop" style="margin-top:-6px">
+      <span class="chip" id="f-lives">❤ ❤ ❤</span>
+      <span class="chip" id="f-combo" style="display:none">连对<span class="combo" id="f-comboNum">×2</span></span>
+      <span class="chip">得分<b id="f-score">0</b></span>
+    </div>
+    <div class="talk" id="f-talk"></div>
+    <div class="qcard">
+      <div class="bar"></div>
+      <div class="qbody">
+        <span class="qsource" id="f-source"></span>
+        <div class="qtext" id="f-question"></div>
+        <span class="qseal">句</span>
+      </div>
+      <div class="bar"></div>
+    </div>
+    <div class="opts" id="f-opts"></div>
+  </section>
+
+  <!-- 看图猜戏 -->
+  <section class="page" id="page-emoji">
+    <div class="gtop">
+      <button class="back" onclick="navigate('page-home')">← 回大厅</button>
+      <span class="ttl">看图猜戏</span>
+      <span class="chip" id="e-progress">第 1/10 题</span>
+    </div>
+    <div class="gtop" style="margin-top:-6px">
+      <span class="chip">得分<b id="e-score">0</b></span>
+    </div>
+    <div class="talk" id="e-talk"></div>
+    <div class="qcard">
+      <div class="bar"></div>
+      <div class="qbody">
+        <div class="emoji-stage"><div class="emoji-medallion"><span class="emi-wrap" id="e-emoji"></span></div></div>
+      </div>
+      <div class="bar"></div>
+    </div>
+    <div class="opts" id="e-opts"></div>
+  </section>
+
+  <!-- 敬请期待 -->
+  <section class="page" id="page-soon">
+    <div class="gtop">
+      <button class="back" onclick="navigate('page-home')">← 回大厅</button>
+      <span class="ttl">敬请期待</span>
+    </div>
+    <div class="soon">
+      <div class="ss" id="soonTitle"></div>
+      <div class="sd" id="soonDesc"></div>
+      <div class="tiny" style="margin-top:20px">正在紧锣密鼓筹备中,下回再来</div>
+    </div>
+  </section>
+</main>
+
+<!-- 入席 -->
+<div class="modal-root" id="modal-login">
+  <div class="modal">
+    <h2>入 席</h2>
+    <div class="msub">留下雅号,曲豆与兑换记录都记在你名下</div>
+    <label class="field">雅号</label>
+    <input type="text" id="loginName" placeholder="如:青衫客" maxlength="12">
+    <div class="btnrow">
+      <button class="btn accent" onclick="confirmLogin()">入席</button>
+      <button class="btn ghost" onclick="hideModal('modal-login')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 兑换中心 -->
+<div class="modal-root" id="modal-shop">
+  <div class="modal">
+    <h2>雅集兑换</h2>
+    <div class="msub">凭兑换记录找茶博士领取</div>
+    <div class="shop-balance">当前曲豆:<b id="shopBalance">0</b></div>
+    <div id="shopList"></div>
+    <div class="orders">
+      <div class="oh">我的兑换记录</div>
+      <div id="ordersList"><div class="or">暂无记录</div></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" onclick="hideModal('modal-shop')">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结算 · 曲终打赏 -->
+<div class="modal-root" id="modal-settle">
+  <div class="modal">
+    <h2 id="settleH2">曲终打赏</h2>
+    <div class="settle-seal" id="settleSeal">戏</div>
+    <div class="msub" id="settleTitle">本局结算</div>
+    <div class="settle-score" id="settleScore"></div>
+    <div class="settle-detail" id="settleDetail"></div>
+    <div class="msub" style="margin-bottom:0">本局获得曲豆</div>
+    <div class="settle-qudou" id="settleQudou">0</div>
+    <div class="tiny">赏钱已入账,客官常来</div>
+    <div class="btnrow">
+      <button class="btn accent" id="btnAgain" onclick="againGame()">再来一局</button>
+      <button class="btn ghost" onclick="hideModal('modal-settle');navigate('page-home')">回大厅</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+ * 茶楼五戏 · 纯前端演示版(无后端 / 无 fetch / 数据全部内联为常量)
+ * 业务闭环:入席雅号 → 玩戏赚曲豆 → 雅集兑换(全部 LocalStorage)
+ * ===================================================================== */
+
+/* ---------------- 统一经济系统:曲豆汇率与商城物价锚点 ---------------- */
+const EconomyConfig = {
+  currency: "曲豆",
+  perGame: {
+    emoji:  { correct: 20, perfectBonus: 50, cap: 250 },          // 看图猜戏:答对+20,全对+50,封顶250
+    feiling:{ correct: 30, comboBonus: 20, comboThreshold: 3, cap: 300 }, // 飞花令:答对+30,连对≥3额外+20,封顶300
+    wodi:   { win: 150, lose: 50 },                               // 谁是卧底:胜方每人+150,败方+50
+    qiyu:   { win: 200, lose: 50 },                               // 茶楼奇遇记:胜者+200,败者+50
+  },
+  shop: {
+    tea:      { name: "迎客茶",            price: 100,  icon: "🍵", desc: "基础款,玩一局就能换" },
+    macaron:  { name: "脸谱马卡龙",        price: 300,  icon: "🎭", desc: "特色小吃,认真玩 1-2 局" },
+    blindbox: { name: "听曲盲盒茶点",      price: 500,  icon: "🎁", desc: "盲盒有惊喜" },
+    fan:      { name: "定制折扇/戏曲娃娃", price: 1000, icon: "🪭", desc: "镇店之宝,多次复购" },
+  },
+};
+
+/* ---------------- 题库(常量内联,file:// 直开无跨域) ---------------- */
+const FEILING_BANK = [
+  { id:1,  q:"良辰美景奈何天", a:"赏心乐事谁家院", source:"《牡丹亭·惊梦》" },
+  { id:2,  q:"原来姹紫嫣红开遍", a:"似这般都付与断井颓垣", source:"《牡丹亭·惊梦》" },
+  { id:3,  q:"则为你如花美眷", a:"似水流年", source:"《牡丹亭·惊梦》" },
+  { id:4,  q:"不到园林", a:"怎知春色如许", source:"《牡丹亭·游园》" },
+  { id:5,  q:"落花满天蔽月光", a:"借一杯附荐凤台上", source:"《帝女花·香夭》" },
+  { id:6,  q:"寸心盼望能同合葬", a:"鸳鸯侣相偎傍", source:"《帝女花·香夭》" },
+  { id:7,  q:"碧云天,黄花地", a:"西风紧,北雁南飞", source:"《西厢记·长亭送别》" },
+  { id:8,  q:"在天愿作比翼鸟", a:"在地愿为连理枝", source:"《长恨歌》" },
+  { id:9,  q:"人生若只如初见", a:"何事秋风悲画扇", source:"《木兰花·拟古决绝词》" },
+  { id:10, q:"青溪尽是辛夷树", a:"不及东风桃李花", source:"《桃花扇·余韵》" },
+  { id:11, q:"春眠不觉晓", a:"处处闻啼鸟", source:"孟浩然《春晓》" },
+  { id:12, q:"床前明月光", a:"疑是地上霜", source:"李白《静夜思》" },
+  { id:13, q:"两个黄鹂鸣翠柳", a:"一行白鹭上青天", source:"杜甫《绝句》" },
+  { id:14, q:"会当凌绝顶", a:"一览众山小", source:"杜甫《望岳》" },
+  { id:15, q:"举头望明月", a:"低头思故乡", source:"李白《静夜思》" },
+  { id:16, q:"海内存知己", a:"天涯若比邻", source:"王勃《送杜少府之任蜀州》" },
+  { id:17, q:"劝君更尽一杯酒", a:"西出阳关无故人", source:"王维《送元二使安西》" },
+  { id:18, q:"独在异乡为异客", a:"每逢佳节倍思亲", source:"王维《九月九日忆山东兄弟》" },
+  { id:19, q:"野火烧不尽", a:"春风吹又生", source:"白居易《赋得古原草送别》" },
+  { id:20, q:"无边落木萧萧下", a:"不尽长江滚滚来", source:"杜甫《登高》" },
+  { id:21, q:"大漠孤烟直", a:"长河落日圆", source:"王维《使至塞上》" },
+  { id:22, q:"沉舟侧畔千帆过", a:"病树前头万木春", source:"刘禹锡《酬乐天》" },
+  { id:23, q:"旧时王谢堂前燕", a:"飞入寻常百姓家", source:"刘禹锡《乌衣巷》" },
+  { id:24, q:"停车坐爱枫林晚", a:"霜叶红于二月花", source:"杜牧《山行》" },
+  { id:25, q:"借问酒家何处有", a:"牧童遥指杏花村", source:"杜牧《清明》" },
+  { id:26, q:"春蚕到死丝方尽", a:"蜡炬成灰泪始干", source:"李商隐《无题》" },
+  { id:27, q:"身无彩凤双飞翼", a:"心有灵犀一点通", source:"李商隐《无题》" },
+  { id:28, q:"春江潮水连海平", a:"海上明月共潮生", source:"张若虚《春江花月夜》" },
+  { id:29, q:"问君能有几多愁", a:"恰似一江春水向东流", source:"李煜《虞美人》" },
+  { id:30, q:"剪不断,理还乱,是离愁", a:"别是一般滋味在心头", source:"李煜《相见欢》" },
+  { id:31, q:"明月几时有", a:"把酒问青天", source:"苏轼《水调歌头》" },
+  { id:32, q:"人有悲欢离合", a:"月有阴晴圆缺", source:"苏轼《水调歌头》" },
+  { id:33, q:"大江东去,浪淘尽", a:"千古风流人物", source:"苏轼《念奴娇·赤壁怀古》" },
+  { id:34, q:"不识庐山真面目", a:"只缘身在此山中", source:"苏轼《题西林壁》" },
+  { id:35, q:"山重水复疑无路", a:"柳暗花明又一村", source:"陆游《游山西村》" },
+  { id:36, q:"纸上得来终觉浅", a:"绝知此事要躬行", source:"陆游《冬夜读书示子聿》" },
+  { id:37, q:"小荷才露尖尖角", a:"早有蜻蜓立上头", source:"杨万里《小池》" },
+  { id:38, q:"接天莲叶无穷碧", a:"映日荷花别样红", source:"杨万里《晓出净慈寺送林子方》" },
+  { id:39, q:"欲穷千里目", a:"更上一层楼", source:"王之涣《登鹳雀楼》" },
+  { id:40, q:"春风又绿江南岸", a:"明月何时照我还", source:"王安石《泊船瓜洲》" },
+  { id:41, q:"生当作人杰", a:"死亦为鬼雄", source:"李清照《夏日绝句》" },
+  { id:42, q:"莫愁前路无知己", a:"天下谁人不识君", source:"高适《别董大》" },
+  { id:43, q:"千山鸟飞绝", a:"万径人踪灭", source:"柳宗元《江雪》" },
+  { id:44, q:"海上生明月", a:"天涯共此时", source:"张九龄《望月怀远》" },
+  { id:45, q:"夕阳无限好", a:"只是近黄昏", source:"李商隐《登乐游原》" },
+  { id:46, q:"山外青山楼外楼", a:"西湖歌舞几时休", source:"林升《题临安邸》" },
+  { id:47, q:"问渠那得清如许", a:"为有源头活水来", source:"朱熹《观书有感》" },
+  { id:48, q:"等闲识得东风面", a:"万紫千红总是春", source:"朱熹《春日》" },
+  { id:49, q:"千磨万击还坚劲", a:"任尔东西南北风", source:"郑燮《竹石》" },
+  { id:50, q:"粉骨碎身浑不怕", a:"要留清白在人间", source:"于谦《石灰吟》" },
+];
+
+const EMOJI_BANK = [
+  { id:1,  emoji:"🦋👫🎻", options:["红楼梦","梁祝","白蛇传","牡丹亭"], ans:1, hint:"化蝶 + 小提琴协奏曲" },
+  { id:2,  emoji:"🐍⛰️🌧️☂️", options:["白蛇传","牛郎织女","天仙配","孟姜女"], ans:0, hint:"断桥借伞" },
+  { id:3,  emoji:"🌸😴🏮", options:["西厢记","桃花扇","牡丹亭","长生殿"], ans:2, hint:"游园惊梦" },
+  { id:4,  emoji:"📖👧💌🌙", options:["西厢记","窦娥冤","汉宫秋","梧桐雨"], ans:0, hint:"红娘传书,待月西厢" },
+  { id:5,  emoji:"👑👸🕯️🏔️", options:["长生殿","霸王别姬","贵妃醉酒","昭君出塞"], ans:0, hint:"唐明皇与杨贵妃,七夕盟誓" },
+  { id:6,  emoji:"🌺🪭💔📜", options:["桃花扇","碧玉簪","玉簪记","紫钗记"], ans:0, hint:"定情之物是一把扇子" },
+  { id:7,  emoji:"🐒👑🌩️🏔️", options:["大闹天宫","三打白骨精","真假美猴王","火焰山"], ans:0, hint:"齐天大圣大闹……" },
+  { id:8,  emoji:"👩‍🎤👘🪞🎵", options:["花旦","老生","花脸","丑角"], ans:0, hint:"旦行里最俏丽的那一种" },
+  { id:9,  emoji:"😡⚪😱🟢", options:["京剧脸谱","川剧变脸","傩戏面具","皮影戏"], ans:0, hint:"红忠白奸绿莽撞" },
+  { id:10, emoji:"🔥🎭🫣", options:["川剧变脸","喷火","吐牙","藏刀"], ans:0, hint:"川剧绝活,一扭头就换一张" },
+  { id:11, emoji:"🏮🎪🪕🎤", options:["堂会","庙会","灯会","集会"], ans:0, hint:"旧时请戏班到家里唱" },
+  { id:12, emoji:"🍐🌳🎼👑", options:["梨园","杏坛","桃林","梅苑"], ans:0, hint:"唐玄宗教习歌舞的地方,后指戏班" },
+  { id:13, emoji:"👫💕🚶‍♀️🚶‍♂️", options:["十八相送","楼台会","草桥结拜","化蝶"], ans:0, hint:"梁祝路上依依不舍送了一程又一程" },
+  { id:14, emoji:"🌧️🌸🧣🍂", options:["黛玉葬花","昭君出塞","贵妃醉酒","木兰从军"], ans:0, hint:"越剧名段,荷锄葬花" },
+  { id:15, emoji:"🍷👸🌙💃", options:["贵妃醉酒","昭君出塞","嫦娥奔月","穆桂英挂帅"], ans:0, hint:"梅派名剧,且歌且舞" },
+  { id:16, emoji:"🏹🗡️👩‍⚔️🐎", options:["木兰从军","穆桂英挂帅","梁红玉击鼓","花田错"], ans:0, hint:"巾帼不让须眉,替父出征" },
+  { id:17, emoji:"👼🧺🌳👨‍🌾", options:["天仙配","牛郎织女","宝莲灯","刘海砍樵"], ans:0, hint:"七仙女下凡配董永" },
+  { id:18, emoji:"🏯🪕🧘‍♂️🚪", options:["空城计","借东风","草船借箭","失街亭"], ans:0, hint:"城门大开,城楼抚琴" },
+  { id:19, emoji:"🎭🖌️🎨😀", options:["画脸谱","皮影戏","剪纸","刺绣"], ans:0, hint:"一笔一笔勾出忠奸善恶" },
+  { id:20, emoji:"🥁👹🎆🧨", options:["傩戏","社火","舞狮","龙舟"], ans:0, hint:"戴面具驱邪的古老仪式剧" },
+];
+
+/* ---------------- 本地存储(LocalStorage,带安全兜底) ---------------- */
+const KEY_USER = "chalou_user", KEY_QUDOU = "chalou_qudou", KEY_ORDERS = "chalou_orders";
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function getUserName() { return lsGet(KEY_USER, ""); }
+function getQudou() { const n = parseInt(lsGet(KEY_QUDOU, "0"), 10); return isNaN(n) || n < 0 ? 0 : n; }
+function addQudou(n) {
+  const v = getQudou() + n;
+  lsSet(KEY_QUDOU, String(v));
+  refreshQudou();
+  return v;
+}
+function spendQudou(n) {
+  if (getQudou() < n) return false;
+  lsSet(KEY_QUDOU, String(getQudou() - n));
+  refreshQudou();
+  return true;
+}
+function getOrders() { try { return JSON.parse(lsGet(KEY_ORDERS, "[]")) || []; } catch (e) { return []; } }
+function pushOrder(item) {
+  const list = getOrders();
+  list.unshift({ name: item.name, price: item.price, t: new Date().toLocaleString() });
+  try { lsSet(KEY_ORDERS, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+}
+
+/* ---------------- 音效(Web Audio 合成,无需音频文件) ---------------- */
+const Sound = {
+  ctx: null,
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  tone(freq, dur, type, vol, delay, slide) {
+    const c = this.ctx; if (!c) return;
+    try {
+      const t = c.currentTime + (delay || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  },
+  click()   { this.tone(1900, 0.035, "sine", 0.3, 0); this.tone(1250, 0.05, "sine", 0.2, 0.012); },  // 清脆"嗒"
+  correct() { // 风铃/金币
+    this.tone(2093, 0.28, "sine", 0.22, 0);
+    this.tone(2637, 0.32, "sine", 0.2, 0.08);
+    this.tone(3136, 0.38, "sine", 0.14, 0.16);
+    this.tone(1568, 0.22, "triangle", 0.1, 0.05);
+  },
+  wrong()   { this.tone(105, 0.55, "sine", 0.5, 0, 55); this.tone(190, 0.4, "triangle", 0.2, 0.02, 110); },  // 低沉鼓声
+};
+
+/* ---------------- 背景粒子:金箔 + 水墨花瓣(Canvas) ---------------- */
+(function initParticles() {
+  const cvs = document.getElementById("fx");
+  if (!cvs || !cvs.getContext) return;
+  const ctx = cvs.getContext("2d");
+  if (!ctx) return;
+  const COLORS = ["rgba(192,57,43,.5)", "rgba(180,139,63,.55)", "rgba(46,42,36,.28)", "rgba(255,255,255,.85)"];
+  const parts = [];
+  let W = 0, H = 0, running = true;
+  function resize() {
+    W = cvs.width = window.innerWidth;
+    H = cvs.height = window.innerHeight;
+  }
+  function spawn(y) {
+    parts.push({
+      y: y, x: Math.random() * 1.15 - 0.05,
+      r: 2 + Math.random() * 4.2,
+      vy: 0.25 + Math.random() * 0.55,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.024,
+      ph: Math.random() * 6.28,
+      foil: Math.random() < 0.28,
+      c: COLORS[(Math.random() * COLORS.length) | 0],
+    });
+  }
+  function tick(t) {
+    if (!running) return;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.y += p.vy; p.rot += p.vr; p.ph += 0.012;
+      if (p.y > H + 12) { p.y = -12; p.x = Math.random() * 1.15 - 0.05; }
+      const px = p.x * W + Math.sin(p.ph) * 14;
+      ctx.save();
+      ctx.translate(px, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      if (p.foil) {
+        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(p.ph * 2);
+        ctx.fillRect(-p.r * 0.9, -p.r * 0.9, p.r * 1.8, p.r * 1.8);
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.7, p.r, 0, 0, 6.29);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  for (let i = 0; i < 34; i++) spawn(Math.random() * H);
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(tick);
+  });
+  requestAnimationFrame(tick);
+})();
+
+/* ---------------- 通用小工具 ---------------- */
+const $ = (id) => document.getElementById(id);
+function toast(text, ms) {
+  const w = $("toasts");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  w.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 350); }, ms || 2400);
+}
+function showModal(id) { $(id).classList.add("on"); }
+function hideModal(id) { $(id).classList.remove("on"); }
+/* 全屏微闪:答对绿晕 / 答错红晕 */
+function triggerFlash(kind) {
+  const f = $("flash");
+  f.classList.remove("good", "bad");
+  void f.offsetWidth;
+  f.classList.add(kind);
+  setTimeout(() => f.classList.remove(kind), 520);
+}
+/* 撒花动效 */
+function burstConfetti() {
+  const colors = ["#c0392b", "#b48b3f", "#2f6b4f", "#d9a441", "#f6ecd7"];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("span");
+    s.className = "cf";
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 120;
+    s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+    s.style.setProperty("--dy", (Math.sin(ang) * dist * 0.7 - 50).toFixed(0) + "px");
+    s.style.setProperty("--rr", (Math.random() * 540 - 270).toFixed(0) + "deg");
+    s.style.background = colors[i % colors.length];
+    s.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1000);
+  }
+}
+/* 台词框 */
+function setTalk(id, who, words, mood) {
+  const el = $(id);
+  el.className = "talk" + (mood ? " " + mood : "");
+  el.innerHTML = '<span class="spk">' + who + "</span>" + words;
+}
+document.querySelectorAll(".modal-root").forEach(function (root) {
+  root.addEventListener("click", function (e) { if (e.target === root) root.classList.remove("on"); });
+});
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+/* 数字滚动动画(曲豆) */
+let lastShownQudou = 0;
+function animateNumber(el, from, to, ms) {
+  if (!el) return;
+  const t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
+  function step(t) {
+    const p = Math.min(1, (t - t0) / (ms || 700));
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function refreshQudou() {
+  const now = getQudou();
+  animateNumber($("qudouNum"), lastShownQudou, now, 700);
+  lastShownQudou = now;
+  const b = $("shopBalance");
+  if (b) b.textContent = now;
+}
+
+/* ---------------- 入席(雅号登录) ---------------- */
+function openLogin() {
+  $("loginName").value = getUserName();
+  showModal("modal-login");
+  setTimeout(() => { try { $("loginName").focus(); } catch (e) {} }, 80);
+}
+function confirmLogin() {
+  const n = ($("loginName").value || "").trim() || ("茶客" + Math.floor(1000 + Math.random() * 9000));
+  lsSet(KEY_USER, n);
+  updateWelcome();
+  hideModal("modal-login");
+  Sound.click();
+  toast("入席成功,欢迎「" + n + "」");
+}
+function updateWelcome() {
+  const n = getUserName();
+  if (n) {
+    $("btnSeat").style.display = "none";
+    $("welcome").style.display = "";
+    $("welcome").textContent = "欢迎," + n;
+  } else {
+    $("btnSeat").style.display = "";
+    $("welcome").style.display = "none";
+  }
+}
+
+/* ---------------- 雅集兑换中心 ---------------- */
+function openShop() {
+  renderShop();
+  showModal("modal-shop");
+  Sound.click();
+}
+function renderShop() {
+  const balance = getQudou();
+  $("shopBalance").textContent = balance;
+  let html = "";
+  for (const key in EconomyConfig.shop) {
+    const it = EconomyConfig.shop[key];
+    html += `<div class="shop-item">
+      <span class="ico">${it.icon}</span>
+      <span class="info"><div class="nm">${it.name}</div><div class="ds">${it.desc}</div></span>
+      <span class="price">${it.price} 曲豆</span>
+      <button class="buy" onclick="redeemShop('${key}')">兑换</button>
+    </div>`;
+  }
+  $("shopList").innerHTML = html;
+  const orders = getOrders();
+  $("ordersList").innerHTML = orders.length
+    ? orders.map((o) => `<div class="or">${o.t} · ${o.name} -${o.price} 曲豆</div>`).join("")
+    : '<div class="or">暂无记录</div>';
+}
+function redeemShop(key) {
+  const it = EconomyConfig.shop[key];
+  if (!it) return;
+  if (!spendQudou(it.price)) {
+    Sound.wrong();
+    toast("曲豆不足,再玩几局攒一攒");
+    return;
+  }
+  pushOrder(it);
+  Sound.correct();
+  renderShop();
+  toast("兑换成功,凭此记录找茶博士领取「" + it.name + "」");
+}
+
+/* ---------------- 页面转场(水墨淡入淡出,无白屏) ---------------- */
+let lastPage = "page-home";
+function navigate(id) {
+  Sound.unlock();
+  Sound.click();
+  const veil = $("veil");
+  veil.classList.add("on");
+  setTimeout(function () {
+    document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+    const pg = $(id);
+    if (pg) pg.classList.add("active");
+    lastPage = id;
+    window.scrollTo(0, 0);
+    if (id === "page-feiling") Feiling.start();
+    if (id === "page-emoji") Emoji.start();
+    setTimeout(function () { veil.classList.remove("on"); }, 60);
+  }, 220);
+}
+function openSoon(title, desc) {
+  $("soonTitle").textContent = title;
+  $("soonDesc").textContent = desc;
+  navigate("page-soon");
+}
+
+/* ---------------- 结算弹窗(本局得分 → 获得曲豆) ---------------- */
+function settleShow(title, scoreText, detailLines, qudou) {
+  $("settleTitle").textContent = title;
+  $("settleScore").textContent = scoreText;
+  $("settleDetail").innerHTML = detailLines.join("<br>");
+  // 印章掉落动效:每次结算重新触发
+  const seal = $("settleSeal");
+  seal.classList.remove("drop");
+  void seal.offsetWidth;
+  seal.classList.add("drop");
+  animateNumber($("settleQudou"), 0, qudou, 900);
+  addQudou(qudou);
+  showModal("modal-settle");
+  Sound.correct();
+  burstConfetti();
+}
+function againGame() {
+  hideModal("modal-settle");
+  if (lastPage === "page-feiling") Feiling.start();
+  else if (lastPage === "page-emoji") Emoji.start();
+}
+/* 四选一选项渲染 */
+const LETTERS = ["A", "B", "C", "D"];
+/* Emoji 按"字素簇"拆分(保留 ZWJ 组合与 VS16),供画谜间距排版 */
+function splitEmoji(s) {
+  const pts = Array.from(s);
+  const out = [];
+  let i = 0;
+  while (i < pts.length) {
+    // 游离的变体选择符并入前一个字素(如 🧘‍♂️ 的尾随 ️)
+    if (pts[i] === "\uFE0F" && out.length) { out[out.length - 1] += pts[i]; i++; continue; }
+    let j = i + 1;
+    if (pts[i + 1] === "\u200D" && pts[i + 2]) j = i + 3;       // emoji + ZWJ + emoji
+    else if (pts[i + 1] === "\uFE0F") j = i + 2;                 // 变体选择符
+    out.push(pts.slice(i, j).join(""));
+    i = j;
+  }
+  return out;
+}
+function renderOpts(boxId, options, handlerName) {
+  const box = $(boxId);
+  box.innerHTML = options.map(function (o, i) {
+    return `<button class="opt" data-i="${i}" onclick="${handlerName}(${i})">
+      <span class="let">${LETTERS[i]}</span><span class="txt">${o}</span></button>`;
+  }).join("");
+}
+function markOpt(boxId, correctIdx, chosenIdx) {
+  const btns = $(boxId).querySelectorAll(".opt");
+  btns.forEach(function (b) {
+    b.disabled = true;
+    const i = +b.getAttribute("data-i");
+    if (i === correctIdx) b.classList.add("right");
+    else if (i === chosenIdx) b.classList.add("wrong");
+  });
+}
+
+/* ---------------- 茶楼飞花令:接句四选一,答对加分,答错扣血 ---------------- */
+const FEILING_PER_ROUND = 10, FEILING_LIVES = 3;
+const Feiling = {
+  active: false, locked: false, settled: false,
+  round: [], idx: 0, score: 0, lives: FEILING_LIVES, combo: 0,
+  correctCount: 0, bonusTotal: 0, opts: [], ansIdx: -1,
+  start() {
+    this.active = true; this.locked = false; this.settled = false;
+    this.round = shuffle(FEILING_BANK).slice(0, FEILING_PER_ROUND);
+    this.idx = 0; this.score = 0; this.lives = FEILING_LIVES;
+    this.combo = 0; this.correctCount = 0; this.bonusTotal = 0;
+    this.renderFrame();
+  },
+  renderFrame() {
+    const q = this.round[this.idx];
+    // 正确答案 + 3 个干扰项(来自其他题目,去重打乱)
+    const distract = shuffle(FEILING_BANK.filter(function (x) { return x.a !== q.a; }).map(function (x) { return x.a; }))
+      .filter(function (v, i, arr) { return arr.indexOf(v) === i; }).slice(0, 3);
+    this.opts = shuffle([q.a].concat(distract));
+    this.ansIdx = this.opts.indexOf(q.a);
+    $("f-progress").textContent = "第 " + (this.idx + 1) + "/" + FEILING_PER_ROUND + " 题";
+    $("f-source").textContent = q.source;
+    $("f-question").innerHTML = '<span class="lab">上 句</span>' + q.q;
+    $("f-score").textContent = this.score;
+    $("f-lives").innerHTML = [0, 1, 2].map(function (i) {
+      return '<span class="' + (i < this.lives ? "" : "off") + '">❤</span>';
+    }.bind(this)).join(" ");
+    $("f-combo").style.display = this.combo >= 2 ? "" : "none";
+    $("f-comboNum").textContent = "×" + this.combo;
+    setTalk("f-talk", "茶博士摇着折扇说:", "「客官,下一句该怎么接?」");
+    renderOpts("f-opts", this.opts, "Feiling.pick");
+    this.locked = false;
+  },
+  pick(i) {
+    if (!this.active || this.locked) return;
+    this.locked = true;
+    const right = i === this.ansIdx;
+    markOpt("f-opts", this.ansIdx, i);
+    if (right) {
+      this.score += 10;
+      this.combo += 1;
+      this.correctCount += 1;
+      if (this.combo >= EconomyConfig.perGame.feiling.comboThreshold) {
+        this.bonusTotal += EconomyConfig.perGame.feiling.comboBonus;
+      }
+      const per = EconomyConfig.perGame.feiling.correct
+        + (this.combo >= EconomyConfig.perGame.feiling.comboThreshold ? EconomyConfig.perGame.feiling.comboBonus : 0);
+      setTalk("f-talk", "茶博士抚掌笑道:", "「答对啦!赏曲豆 " + per + " 枚!」", "win");
+      triggerFlash("good");
+      burstConfetti();
+      Sound.correct();
+    } else {
+      this.combo = 0;
+      this.lives -= 1;
+      setTalk("f-talk", "茶博士摇头:", "「哎呀,折扇轻敲了下脑袋,再想想?」", "lose");
+      triggerFlash("bad");
+      Sound.wrong();
+    }
+    $("f-score").textContent = this.score;
+    const self = this;
+    setTimeout(function () {
+      if (!self.active) return;
+      if (self.lives <= 0 || self.idx + 1 >= FEILING_PER_ROUND) { self.finish(); return; }
+      self.idx += 1;
+      self.renderFrame();
+    }, right ? 1300 : 1500);
+  },
+  finish() {
+    if (!this.active || this.settled) return;
+    this.active = false; this.settled = true;
+    const E = EconomyConfig.perGame.feiling;
+    const raw = this.correctCount * E.correct + this.bonusTotal;
+    const qudou = Math.min(E.cap, raw);
+    const lines = [
+      "答对 " + this.correctCount + " 题 × " + E.correct + " 曲豆 = " + (this.correctCount * E.correct) + " 曲豆",
+    ];
+    if (this.bonusTotal > 0) lines.push("连对加成(连对≥" + E.comboThreshold + ") +" + this.bonusTotal + " 曲豆");
+    if (raw > E.cap) lines.push("单局封顶 " + E.cap + " → 实得 " + qudou + " 曲豆");
+    settleShow("飞花令 · 本局结算",
+      "本局得分 " + this.score + " · 答对 " + this.correctCount + "/" + FEILING_PER_ROUND,
+      lines, qudou);
+  },
+};
+
+/* ---------------- 看图猜戏:Emoji 四选一,答对 +20,全对 +50 ---------------- */
+const EMOJI_PER_ROUND = 10;
+const Emoji = {
+  active: false, locked: false, settled: false,
+  round: [], idx: 0, score: 0, correctCount: 0, ansIdx: -1,
+  start() {
+    this.active = true; this.locked = false; this.settled = false;
+    this.round = shuffle(EMOJI_BANK).slice(0, EMOJI_PER_ROUND);
+    this.idx = 0; this.score = 0; this.correctCount = 0;
+    this.renderFrame();
+  },
+  renderFrame() {
+    const q = this.round[this.idx];
+    this.ansIdx = q.ans;
+    $("e-progress").textContent = "第 " + (this.idx + 1) + "/" + EMOJI_PER_ROUND + " 题";
+    // 拆成独立字素并拉开间距,像一组"画谜"而非一句话里的表情包
+    $("e-emoji").innerHTML = splitEmoji(q.emoji).map(function (ch) {
+      return '<span class="emi">' + ch + "</span>";
+    }).join("");
+    $("e-score").textContent = this.score;
+    setTalk("e-talk", "曲艺气氛官敲了敲鼓:", "「这画中暗藏哪出好戏?」");
+    renderOpts("e-opts", q.options, "Emoji.pick");
+    this.locked = false;
+  },
+  pick(i) {
+    if (!this.active || this.locked) return;
+    this.locked = true;
+    const right = i === this.ansIdx;
+    markOpt("e-opts", this.ansIdx, i);
+    if (right) {
+      this.score += 10;
+      this.correctCount += 1;
+      setTalk("e-talk", "曲艺气氛官一敲鼓:", "「答对啦!赏曲豆 " + EconomyConfig.perGame.emoji.correct + " 枚!」", "win");
+      triggerFlash("good");
+      burstConfetti();
+      Sound.correct();
+    } else {
+      setTalk("e-talk", "曲艺气氛官安慰道:", "「哎呀,折扇轻敲了下脑袋,再想想?(提示:" + this.round[this.idx].hint + ")」", "lose");
+      triggerFlash("bad");
+      Sound.wrong();
+    }
+    $("e-score").textContent = this.score;
+    const self = this;
+    setTimeout(function () {
+      if (!self.active) return;
+      if (self.idx + 1 >= EMOJI_PER_ROUND) { self.finish(); return; }
+      self.idx += 1;
+      self.renderFrame();
+    }, right ? 1300 : 1600);
+  },
+  finish() {
+    if (!this.active || this.settled) return;
+    this.active = false; this.settled = true;
+    const E = EconomyConfig.perGame.emoji;
+    const perfect = this.correctCount === EMOJI_PER_ROUND;
+    const raw = this.correctCount * E.correct + (perfect ? E.perfectBonus : 0);
+    const qudou = Math.min(E.cap, raw);
+    const lines = ["答对 " + this.correctCount + " 题 × " + E.correct + " 曲豆 = " + (this.correctCount * E.correct) + " 曲豆"];
+    if (perfect) lines.push("全对奖励 +" + E.perfectBonus + " 曲豆");
+    if (raw > E.cap) lines.push("单局封顶 " + E.cap + " → 实得 " + qudou + " 曲豆");
+    settleShow("看图猜戏 · 本局结算",
+      "本局得分 " + this.score + " · 答对 " + this.correctCount + "/" + EMOJI_PER_ROUND,
+      lines, qudou);
+  },
+};
+
+/* ---------------- 启动 ---------------- */
+document.addEventListener("pointerdown", function () { Sound.unlock(); }, { once: true });
+document.addEventListener("click", function (e) {
+  const el = e.target && e.target.closest ? e.target.closest("button,.gcard,.opt") : null;
+  if (el) Sound.click();
+});
+updateWelcome();
+refreshQudou();
+</script>
+</body>
+</html>

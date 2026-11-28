@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>脸谱连连看 · 本店高分榜</title>
+<link rel="stylesheet" href="common.css?v=5">
+<style>
+  #gameView { padding-top: calc(10px + env(safe-area-inset-top)); }
+  #topbar .chip { font-size: 13px; }
+  #gridwrap { max-width: 440px; margin: 0 auto 14px; padding: 12px; position: relative; z-index: 1; }
+  #grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+  }
+  .cell {
+    position: relative; aspect-ratio: 1; border-radius: 7px; cursor: pointer;
+    background: rgba(255,255,255,.6); border: 1.5px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .08s ease, opacity .25s ease, box-shadow .12s ease;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  .cell svg { width: 86%; height: 86%; display: block; }
+  .cell.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(176,58,46,.35); transform: scale(.95); }
+  .cell.gone { opacity: 0; pointer-events: none; }
+  .cell.removing { animation: vanish .3s ease; }
+  @keyframes vanish { to { opacity: 0; transform: scale(.4); } }
+  .cell.fail { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(176,58,46,.45); animation: shakeX .4s ease; }
+  @keyframes shakeX { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+  .cell.hint { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(180,139,63,.6); animation: pulseHint .7s ease infinite; }
+  @keyframes pulseHint { 50% { transform: scale(1.07); } }
+  #statrow { display: flex; gap: 10px; margin-bottom: 12px; }
+  #statrow .chip { flex: 1; text-align: center; font-size: 13px; }
+  #statrow .chip b { font-family: var(--font-title); font-size: 19px; }
+  #btnrow2 { display: flex; gap: 10px; margin-bottom: 12px; }
+  #lbCard { padding: 16px; margin-bottom: 12px; }
+  #overCard h2 { font-size: 22px; }
+  #overScore { font-family: var(--font-title); font-size: 30px; font-weight: 700; text-align: center; color: var(--accent); margin: 10px 0 4px; }
+  #lbList .brow { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="bgink">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1080" cy="120" r="46" fill="#b03a2e" opacity="0.16"/>
+    <path d="M0,430 C180,340 320,300 520,352 C720,404 880,330 1060,368 C1210,398 1330,372 1440,330 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.05"/>
+    <path d="M0,470 C220,400 420,430 640,452 C860,474 1080,400 1300,442 C1360,452 1408,448 1440,436 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.085"/>
+    <path d="M0,520 C260,470 520,520 800,512 C1060,505 1240,480 1440,512 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.12"/>
+    <g fill="none" stroke="#2e2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.35">
+      <path d="M340,180 q14,-10 28,0 q14,10 28,0"/>
+      <path d="M430,140 q12,-8 24,0 q12,8 24,0"/>
+    </g>
+  </svg>
+</div>
+
+<div class="app" id="gameView">
+  <div id="topbar">
+    <a class="leave" href="index.html" style="text-decoration:none">← 五戏连台</a>
+    <span class="title">脸谱连连看</span>
+    <span class="chip" id="timeChip">240 秒</span>
+  </div>
+
+  <div id="statrow">
+    <span class="chip">得分<br><b id="scoreNum">0</b></span>
+    <span class="chip">已消除<br><b id="pairNum">0</b> / 24</span>
+    <span class="chip">洗牌<br><b id="shufNum">2</b></span>
+  </div>
+
+  <div id="btnrow2">
+    <button class="btn gold" id="btnShuffle" onclick="doShuffle()">洗牌</button>
+    <button class="btn" id="btnHint" onclick="doHint()">提示(2)</button>
+    <button class="btn ghost" onclick="restartGame()">重开一局</button>
+  </div>
+
+  <div class="card" id="gridwrap">
+    <div id="grid"></div>
+  </div>
+
+  <div class="card" id="lbCard" style="margin-top:6px">
+    <div class="cardhead">
+      <span class="seal" style="font-size:11px;width:22px;height:22px">榜</span>
+      <span class="ttl">本店高分排行榜</span>
+      <span class="dim" id="lbStatus">读取中…</span>
+    </div>
+    <div id="lbList"></div>
+  </div>
+  <div class="tiny">点两张一样的脸谱消除:连线中间无障碍,最多拐两个弯;棋盘上、下、左、右外圈都能绕<br>分数保存在公共消息服务器的"本店账本"里,所有玩家共享</div>
+</div>
+
+<div id="overOverlay">
+  <div id="overCard">
+    <h2>本局结束</h2>
+    <div id="overScore">0</div>
+    <div class="sub" id="overNote"></div>
+    <label class="field">留下雅号,把分数挂上本店榜</label>
+    <input type="text" id="lbName" placeholder="输入雅号" maxlength="12">
+    <div class="btnrow">
+      <button class="btn accent" id="btnSubmit" onclick="submitScore()">挂榜</button>
+      <button class="btn ghost" onclick="restartGame()">再来一局</button>
+    </div>
+    <div class="tiny" id="submitNote"></div>
+  </div>
+</div>
+
+<div class="toastwrap" id="toasts"></div>
+
+<script src="llk_engine.js?v=5"></script>
+<script src="mqtt_browser.js?v=5"></script>
+<script src="llk.js?v=5"></script>
+</body>
+</html>

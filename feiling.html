@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>茶楼飞花令 · 戏曲诗词抢答</title>
+<link rel="stylesheet" href="common.css?v=3">
+<style>
+  #gameView { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .cdring {
+    --p: 100;
+    width: 74px; height: 74px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(46,42,36,.1) 0);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 10px rgba(46,42,36,.14);
+  }
+  .cdring .cdinner {
+    width: 60px; height: 60px; border-radius: 50%; background: var(--card);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-title);
+  }
+  .cdring .cdnum { font-size: 27px; font-weight: 700; line-height: 1; }
+  .cdring .cdlab { font-size: 9px; color: var(--ink-faint); letter-spacing: 2px; margin-top: 3px; }
+  .cdring.urgent { animation: pulse .6s ease infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+  #qcard { margin-bottom: 12px; }
+  #qcard .qbody { padding: 18px 18px 16px; }
+  #qsource {
+    display: inline-block; font-size: 11.5px; letter-spacing: 2px; color: var(--accent);
+    border: 1px solid rgba(176,58,46,.45); border-radius: 3px; padding: 2px 8px; margin-bottom: 12px;
+    background: rgba(176,58,46,.05);
+  }
+  #qtext {
+    font-family: var(--font-title); font-size: 27px; font-weight: 700; line-height: 1.55;
+    letter-spacing: 2px; min-height: 42px; word-break: break-all;
+  }
+  #qtext .qlab { font-size: 14px; color: var(--ink-soft); letter-spacing: 4px; margin-right: 10px; font-weight: 400; }
+  #qstatus { margin-top: 12px; font-size: 13.5px; color: var(--ink-soft); letter-spacing: 1px; min-height: 20px; }
+  #qstatus .win { color: var(--accent); font-weight: 700; }
+  #qstatus .ans { font-family: var(--font-title); color: var(--green); font-weight: 700; font-size: 16px; }
+  #ctrlCard { padding: 16px; margin-bottom: 12px; }
+  #hostPanel .phase-line { font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; margin-bottom: 12px; text-align: center; }
+  #answerPanel { display: flex; gap: 8px; align-items: flex-end; }
+  #answerPanel .wrap { flex: 1; }
+  #answerPanel .btn { min-height: 46px; padding: 10px 16px; }
+  #feedback { font-size: 12.5px; color: var(--accent); letter-spacing: 1px; margin-top: 10px; min-height: 18px; }
+  #feedback.wrong { animation: shake .35s ease; }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .autoline { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); letter-spacing: 1px; }
+  .autoline input { width: 18px; height: 18px; accent-color: var(--accent); }
+  #boardCard { padding: 16px; margin-bottom: 12px; }
+  #logCard { padding: 14px 16px; margin-bottom: 12px; }
+  #log { max-height: 168px; overflow-y: auto; font-size: 13px; color: var(--ink-soft); line-height: 1.9; letter-spacing: 1px; }
+  #log .l { border-bottom: 1px dashed rgba(46,42,36,.08); padding: 2.5px 0; }
+  #log .l:last-child { border-bottom: none; }
+  #log .l.win { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="bgink">
+  <svg viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="1080" cy="120" r="46" fill="#b03a2e" opacity="0.16"/>
+    <path d="M0,430 C180,340 320,300 520,352 C720,404 880,330 1060,368 C1210,398 1330,372 1440,330 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.05"/>
+    <path d="M0,470 C220,400 420,430 640,452 C860,474 1080,400 1300,442 C1360,452 1408,448 1440,436 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.085"/>
+    <path d="M0,520 C260,470 520,520 800,512 C1060,505 1240,480 1440,512 L1440,600 L0,600 Z" fill="#2e2a24" opacity="0.12"/>
+    <g fill="none" stroke="#2e2a24" stroke-width="2.4" stroke-linecap="round" opacity="0.35">
+      <path d="M340,180 q14,-10 28,0 q14,10 28,0"/>
+      <path d="M430,140 q12,-8 24,0 q12,8 24,0"/>
+    </g>
+  </svg>
+</div>
+
+<div id="splash">
+  <div class="splash-inner">
+    <div class="seal splash-seal">令</div>
+    <div class="splash-logo">茶楼飞花令</div>
+    <div class="splash-sub">戏曲诗词 · 联机抢答</div>
+    <div class="splash-status"><span id="splashStatus">正在烧水候客…</span><span class="dots"></span></div>
+  </div>
+</div>
+<div id="connbar"></div>
+
+<div class="app">
+  <!-- 进房 -->
+  <section id="entryView">
+    <div class="brand">茶楼飞花令</div>
+    <div class="sub">戏曲诗词 · 联机抢答</div>
+    <div class="card">
+      <label for="nick">雅号(昵称)</label>
+      <input type="text" id="nick" placeholder="输入你的雅号" maxlength="12">
+      <label>自成一局</label>
+      <button class="btn accent" style="width:100%" onclick="createRoom()">开一局 · 我来出题</button>
+      <label for="codeInput">入席(输入 4 位房号)</label>
+      <div class="btnrow" style="margin-top:6px">
+        <input type="text" id="codeInput" placeholder="如 2046" maxlength="4" inputmode="numeric" style="flex:1;align-self:flex-end">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn primary" onclick="joinRoom(false)">入席抢答</button>
+        <button class="btn ghost" onclick="joinRoom(true)">围观</button>
+      </div>
+      <div class="entry-tip">50 题随机出 · 答对 +1 分 · 逐级授衔</div>
+    </div>
+    <div class="tiny"><a href="index.html" style="color:var(--ink-soft)">← 返回五戏连台</a></div>
+  </section>
+
+  <!-- 房间 -->
+  <section id="roomView" style="display:none">
+    <div class="brand" style="font-size:30px">茶楼飞花令</div>
+    <div class="card">
+      <div class="sub" style="margin-top:0">雅座房号</div>
+      <div id="roomCode">----</div>
+      <div id="roomHint">将此房号告知同席,或让对方打开本站输入房号</div>
+      <div class="seatgrid" id="seatgrid"></div>
+      <div class="specrow" id="specrow"></div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn accent" id="btnStart" onclick="startRoom()" disabled>开局(需至少一名茶客)</button>
+        <button class="btn ghost" onclick="leaveRoom()">离开</button>
+      </div>
+      <div class="tiny">开房者 = 出题人,其浏览器即裁判,请保持页面开启</div>
+    </div>
+  </section>
+
+  <!-- 对局 -->
+  <section id="gameView" style="display:none">
+    <div id="topbar">
+      <a class="leave" href="index.html" style="text-decoration:none">← 五戏连台</a>
+      <span class="title">茶楼飞花令</span>
+      <span class="chip" id="roomTag">房 ----</span>
+      <span class="leave" onclick="leaveRoom()">离席</span>
+    </div>
+
+    <div class="toprow">
+      <span class="chip" id="roundChip">候题</span>
+      <span class="chip" id="meChip" style="display:none"><b id="meScore">0</b> 分 · <span class="tname" id="meTitle">书童</span></span>
+      <div style="flex:1"></div>
+      <div class="cdring" id="cdRing" style="display:none"><div class="cdinner"><span class="cdnum" id="cdNum">--</span><span class="cdlab">秒</span></div></div>
+    </div>
+
+    <div class="scroll card" id="qcard">
+      <div class="bar"></div>
+      <div class="qbody">
+        <span id="qsource" style="display:none"></span>
+        <div id="qtext"><span class="qlab">候题中</span>出题人正在挑题,且候片刻…</div>
+        <div id="qstatus">静候出题人出题</div>
+      </div>
+      <div class="bar"></div>
+    </div>
+
+    <div class="card" id="ctrlCard">
+      <div id="hostPanel" style="display:none">
+        <div class="phase-line" id="hostLine">点击「出题」,向全楼广播题目</div>
+        <div class="btnrow">
+          <button class="btn accent" id="btnAsk" onclick="netAction('ask')">出题</button>
+          <button class="btn" id="btnReveal" onclick="netAction('reveal')" style="display:none">揭晓答案</button>
+        </div>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="btn primary" id="btnNext" onclick="netAction('next')" style="display:none">下一题</button>
+          <button class="btn ghost" id="btnEnd" onclick="netAction('end')">结束本局</button>
+        </div>
+        <label class="autoline"><input type="checkbox" id="autoAsk" onchange="toggleAuto(this.checked)">自动出题(揭晓后 6 秒出下一题)</label>
+      </div>
+      <div id="answerPanel">
+        <div class="wrap">
+          <input type="text" id="ansInput" placeholder="输入下句…" maxlength="40" autocomplete="off">
+          <div id="feedback"></div>
+        </div>
+        <button class="btn accent" id="btnSend" onclick="sendAnswer()">发送</button>
+      </div>
+    </div>
+
+    <div class="card" id="boardCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">榜</span>
+        <span class="ttl">积分排行榜</span>
+        <span class="dim" id="boardCount"></span>
+      </div>
+      <div id="board"></div>
+    </div>
+
+    <div class="card" id="logCard">
+      <div class="cardhead">
+        <span class="seal" style="font-size:11px;width:22px;height:22px">屏</span>
+        <span class="ttl">公屏</span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </section>
+</div>
+
+<div id="banner"><div class="b1" id="bannerText">抢答成功!</div><div class="b2" id="bannerSub"></div></div>
+
+<div id="overOverlay">
+  <div id="overCard">
+    <h2>本局结算</h2>
+    <div class="sub" id="overSub">积分榜 · 按分授衔</div>
+    <div id="overRows"></div>
+    <div class="btnrow">
+      <button class="btn accent" id="btnAgain" onclick="againGame()" style="display:none">再来一轮</button>
+      <button class="btn ghost" id="btnBack" onclick="leaveRoom()">离开茶楼</button>
+    </div>
+  </div>
+</div>
+
+<div class="toastwrap" id="toasts"></div>
+
+<script src="feiling_engine.js?v=3"></script>
+<script src="mqtt_browser.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script>
+  window.ENGINES = { feiling: FeilingEngine };
+  window.GAME = { type: "feiling", title: "茶楼飞花令", minPlayers: 2 };
+</script>
+<script src="ui_common.js?v=3"></script>
+<script src="feiling_ui.js?v=3"></script>
+</body>
+</html>
